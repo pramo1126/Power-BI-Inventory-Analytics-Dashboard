@@ -1,0 +1,563 @@
+createOrReplace
+
+	table Inventory_All_Companies
+		lineageTag: 4ced054a-fe4f-40ca-9553-7e7f2628f48e
+
+		measure 'Total Capacity' =
+				
+				SUMX(Inventory_All_Companies,
+				Inventory_All_Companies[Capacity]
+				*Inventory_All_Companies[Qty__TOTAL])
+			formatString: #,0.00
+			lineageTag: 137eee73-af53-4b43-a79d-91e9da974e89
+
+		measure 'Capacity Trend Title' = ```
+				
+				"Capacity Wise Trend - "
+				& IF(
+				    HASONEVALUE(Inventory_All_Companies[Item Category]),
+				    SELECTEDVALUE(Inventory_All_Companies[Item Category]),
+				    "All Categories"
+				)
+				
+				```
+			lineageTag: 55a3fced-5599-4eaf-b6af-04afc24314c9
+
+		measure 'Category wise Trend Title' =
+				
+				"Category Wise Trend - "
+				& IF(
+				    HASONEVALUE(Inventory_All_Companies[Item Category]),
+				    SELECTEDVALUE(Inventory_All_Companies[Item Category]),
+				    "All Categories"
+				)
+			lineageTag: 988c729a-c1b3-443d-b5c3-3a7e8fb223c8
+
+		measure 'Total Inventory Cost'
+			lineageTag: ea18c0ff-d6e7-4c3e-83cb-82da6361f603
+
+		measure 'Slow Moving Quantity' =
+				
+				CALCULATE(
+				    SUM('Slow Moving'[Slow Moving Stock]),
+				    TREATAS(
+				        VALUES('Inventory_All_Companies'[Key]),
+				        'Slow Moving'[Key]
+				    )
+				)
+			formatString: 0
+			lineageTag: 45937e7c-9262-4fe9-b8b8-10d5685baf08
+
+		measure 'Previous Month Slow Qty' =
+				
+				VAR SelectedMonth =
+				    MAX('Inventory_All_Companies'[Month])
+				
+				VAR PrevMonth =
+				    EOMONTH(SelectedMonth, -1)
+				
+				VAR CurrentItem =
+				    SELECTEDVALUE('Inventory_All_Companies'[Item Name])
+				
+				RETURN
+				CALCULATE(
+				    SUM('Slow Moving'[Slow Moving Stock]),
+				
+				    'Slow Moving'[Item Name] = CurrentItem,
+				    'Slow Moving'[Month] = PrevMonth
+				)
+			formatString: 0
+			lineageTag: 5df1c534-5388-4e3b-8375-aa438aa61b33
+
+		measure 'Slow Moving Qty Change' =
+				
+				[Slow Moving Quantity] - [Previous Month Slow Qty]
+			formatString: 0
+			lineageTag: 5d2cea30-d008-4862-92b4-a1522073aca8
+
+		measure 'Slow Moving Changed' =
+				
+				IF(
+				    [Slow Moving Qty Change] <> 0,
+				    1,
+				    0
+				)
+			formatString: 0
+			lineageTag: be3f13cf-3493-4d2e-8db6-1459e9bd54f6
+
+		measure 'Change Color' =
+				
+				IF(
+				    [Slow Moving Qty Change] > 0,
+				    "#FFCCCC",   -- red tint
+				    IF(
+				        [Slow Moving Qty Change] < 0,
+				        "#CCFFCC",   -- green tint
+				        BLANK()
+				    )
+				)
+			lineageTag: 4ea0038c-3b22-4bb5-9707-047855c94456
+
+		column Month
+			dataType: dateTime
+			formatString: Long Date
+			lineageTag: 22e28518-7373-47e9-b6e8-08f7d2cecd4a
+			summarizeBy: none
+			sourceColumn: Month
+
+			variation Variation
+				isDefault
+				relationship: cb0335f5-20ed-41b6-a270-46b080295eb0
+				defaultHierarchy: LocalDateTable_e0875128-a1f5-444c-ab86-b510d7350f02.'Date Hierarchy'
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation UnderlyingDateTimeDataType = Date
+
+		column Company
+			dataType: string
+			lineageTag: 9852a862-c125-4b65-9214-f589cc710e58
+			summarizeBy: none
+			sourceColumn: Company
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Item Category'
+			dataType: string
+			lineageTag: d4217891-4432-410a-bd3a-c0e5d7d7ba72
+			summarizeBy: none
+			sourceColumn: Item Category
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Item Sub category'
+			dataType: string
+			lineageTag: 6d698977-cc77-4fcb-b30d-e2ada68a93c1
+			summarizeBy: none
+			sourceColumn: Item Sub category
+
+			annotation SummarizationSetBy = Automatic
+
+		column Brand
+			dataType: string
+			lineageTag: 20d3bff8-fc11-4f6a-9158-9b007b102cea
+			summarizeBy: none
+			sourceColumn: Brand
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Item Name'
+			dataType: string
+			lineageTag: 52d900a3-5daa-4a72-a864-f3b89847195a
+			summarizeBy: none
+			sourceColumn: Item Name
+
+			annotation SummarizationSetBy = Automatic
+
+		column SKU
+			dataType: string
+			lineageTag: 50c18292-5af6-4932-83b7-827df64c0a95
+			summarizeBy: none
+			sourceColumn: SKU
+
+			annotation SummarizationSetBy = Automatic
+
+		column Qty__TOTAL
+			dataType: double
+			formatString: #,0
+			lineageTag: a64f285b-77ba-4230-ac14-f84871d7bef1
+			summarizeBy: sum
+			sourceColumn: Qty__TOTAL
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Inventory cost__TOTAL'
+			dataType: double
+			lineageTag: 97ff12b7-f63e-46d6-a62b-bbfc83e4dac6
+			summarizeBy: sum
+			sourceColumn: Inventory cost__TOTAL
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column Capacity
+			dataType: double
+			lineageTag: 28aa3f9c-5e20-4eed-b2f6-8d60981ba5b0
+			summarizeBy: sum
+			sourceColumn: Capacity
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column Key =
+				
+				'Inventory_All_Companies'[Item Name]
+				    & "-"
+				    & FORMAT('Inventory_All_Companies'[Month], "YYYYMM")
+			lineageTag: 8b3633b6-60b3-4e4a-b068-4431018ac9d0
+			summarizeBy: none
+
+			annotation SummarizationSetBy = Automatic
+
+		partition Inventory_All_Companies = m
+			mode: import
+			source =
+					let
+					    Source = Table.Combine({FEN, GEN, KES}),
+					    #"Renamed Columns" = Table.RenameColumns(Source,{{"Calc. Avg", "Capacity"}})
+					in
+					    #"Renamed Columns"
+
+		annotation PBI_NavigationStepName = Navigation
+
+		annotation PBI_ResultType = Table
+
+
+
+createOrReplace
+
+	table FEN
+		lineageTag: ca64837c-e318-4dd2-af65-5c9d11409854
+
+		column Month
+			dataType: dateTime
+			formatString: Long Date
+			lineageTag: c411a9b9-784e-43cd-a113-f7b35a268fb1
+			summarizeBy: none
+			sourceColumn: Month
+
+			variation Variation
+				isDefault
+				relationship: a96792e5-06ff-454e-b8b3-0716edffbeb8
+				defaultHierarchy: LocalDateTable_3e53b01a-0f7b-4795-b261-8274814754a8.'Date Hierarchy'
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation UnderlyingDateTimeDataType = Date
+
+		column Company
+			dataType: string
+			lineageTag: b564b3d6-7f1f-4beb-9e62-2d7c7d636cbd
+			summarizeBy: none
+			sourceColumn: Company
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Item Category'
+			dataType: string
+			lineageTag: cddc1044-d1fb-45d4-b9bd-900c21062b4b
+			summarizeBy: none
+			sourceColumn: Item Category
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Item Sub category'
+			dataType: string
+			lineageTag: 92620fba-9600-4396-8bbe-79a855891ede
+			summarizeBy: none
+			sourceColumn: Item Sub category
+
+			annotation SummarizationSetBy = Automatic
+
+		column Brand
+			dataType: string
+			lineageTag: 8330d08c-e4db-4dd1-8abb-1bc4be35f6ef
+			summarizeBy: none
+			sourceColumn: Brand
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Item Name'
+			dataType: string
+			lineageTag: 3d55f4df-e4b8-4c43-944c-ab0ec70bc200
+			summarizeBy: none
+			sourceColumn: Item Name
+
+			annotation SummarizationSetBy = Automatic
+
+		column SKU
+			dataType: string
+			lineageTag: 3cdeac8a-9e3b-4162-9cab-aa7a0df1979b
+			summarizeBy: none
+			sourceColumn: SKU
+
+			annotation SummarizationSetBy = Automatic
+
+		column Qty__TOTAL
+			dataType: int64
+			formatString: 0
+			lineageTag: d01d60ef-f044-4dd9-84e8-28885dae6756
+			summarizeBy: sum
+			sourceColumn: Qty__TOTAL
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Inventory cost__TOTAL'
+			dataType: double
+			lineageTag: 790df053-7192-4b92-91a1-ee086c6e0bdf
+			summarizeBy: sum
+			sourceColumn: Inventory cost__TOTAL
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column 'Calc. Avg'
+			dataType: double
+			formatString: 0.00
+			lineageTag: 3ce3c8b2-4f5e-47d2-889c-f015fc66b5e5
+			summarizeBy: sum
+			sourceColumn: Calc. Avg
+
+			annotation SummarizationSetBy = Automatic
+
+		partition FEN = m
+			mode: import
+			source =
+					let
+					    Source = SharePoint.Files("https://firstenergylk2016-my.sharepoint.com/personal/pramodya_n_firstenergy_lk", [ApiVersion = 15]),
+					    #"Inventory Analysis Report xlsx_https://firstenergylk2016-my sharepoint com/personal/pramodya_n_firstenergy_lk/Documents/" = Source{[Name="Inventory Analysis Report.xlsx",#"Folder Path"="https://firstenergylk2016-my.sharepoint.com/personal/pramodya_n_firstenergy_lk/Documents/"]}[Content],
+					    #"Imported Excel Workbook" = Excel.Workbook(#"Inventory Analysis Report xlsx_https://firstenergylk2016-my sharepoint com/personal/pramodya_n_firstenergy_lk/Documents/"),
+					    #"QB_Inv Report_FEN_Sheet" = #"Imported Excel Workbook"{[Item="QB_Inv Report_FEN",Kind="Sheet"]}[Data],
+					    #"Promoted Headers" = Table.PromoteHeaders(#"QB_Inv Report_FEN_Sheet", [PromoteAllScalars=true]),
+					    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Month", type date}, {"Company", type text}, {"Item Category", type text}, {"Item Sub category", type text}, {"Brand", type any}, {"Item Name", type text}, {"SKU", type text}, {"Qty__TOTAL", Int64.Type}, {"Inventory cost__TOTAL", type number}, {"Calc. Avg", type number}}),
+					    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each true)
+					in
+					    #"Filtered Rows"
+
+		annotation PBI_NavigationStepName = Navigation
+
+		annotation PBI_ResultType = Table
+
+
+createOrReplace
+
+	table GEN
+		lineageTag: 8d624be3-d09f-492c-9d4b-e7909acb1e54
+
+		column Month
+			dataType: dateTime
+			formatString: Long Date
+			lineageTag: 449e065d-c51c-479f-8230-b68ec67b6d73
+			summarizeBy: none
+			sourceColumn: Month
+
+			variation Variation
+				isDefault
+				relationship: b7264c4e-c5ba-434c-8b0c-f707cf093464
+				defaultHierarchy: LocalDateTable_a67ee6d7-a2f4-4f28-9886-f0d9472a6ea1.'Date Hierarchy'
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation UnderlyingDateTimeDataType = Date
+
+		column Company
+			dataType: string
+			lineageTag: 312661cf-099e-4b5a-becb-60b1d55ed581
+			summarizeBy: none
+			sourceColumn: Company
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Item Category'
+			dataType: string
+			lineageTag: 5d455cfb-5317-4471-bf82-d1fc0393713e
+			summarizeBy: none
+			sourceColumn: Item Category
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Item Sub category'
+			dataType: string
+			lineageTag: 2aa46248-08a3-4330-9d09-9db8902c441c
+			summarizeBy: none
+			sourceColumn: Item Sub category
+
+			annotation SummarizationSetBy = Automatic
+
+		column Brand
+			dataType: string
+			lineageTag: 8033a213-6035-4fda-a712-db90c7cb6fd6
+			summarizeBy: none
+			sourceColumn: Brand
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Item Name'
+			dataType: string
+			lineageTag: 830bd773-c8e4-46b9-b1d4-e8c2acdf36f9
+			summarizeBy: none
+			sourceColumn: Item Name
+
+			annotation SummarizationSetBy = Automatic
+
+		column SKU
+			dataType: string
+			lineageTag: f74eb3fd-95f4-465a-9c61-97b4aa31fff8
+			summarizeBy: none
+			sourceColumn: SKU
+
+			annotation SummarizationSetBy = Automatic
+
+		column Qty__TOTAL
+			dataType: double
+			formatString: 0
+			lineageTag: de2f9d00-c41c-44cd-955e-12e143b19e86
+			summarizeBy: sum
+			sourceColumn: Qty__TOTAL
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Inventory cost__TOTAL'
+			dataType: double
+			lineageTag: ee826cbe-d003-434f-8091-d44a8ff16e17
+			summarizeBy: sum
+			sourceColumn: Inventory cost__TOTAL
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column 'Calc. Avg'
+			dataType: int64
+			formatString: 0.00
+			lineageTag: 6d37df46-e2ba-4452-8d8c-099a0885d7f2
+			summarizeBy: sum
+			sourceColumn: Calc. Avg
+
+			annotation SummarizationSetBy = Automatic
+
+		partition GEN = m
+			mode: import
+			source =
+					let
+					    Source = SharePoint.Files("https://firstenergylk2016-my.sharepoint.com/personal/pramodya_n_firstenergy_lk", [ApiVersion = 15]),
+					    #"Inventory Analysis Report xlsx_https://firstenergylk2016-my sharepoint com/personal/pramodya_n_firstenergy_lk/Documents/" = Source{[Name="Inventory Analysis Report.xlsx",#"Folder Path"="https://firstenergylk2016-my.sharepoint.com/personal/pramodya_n_firstenergy_lk/Documents/"]}[Content],
+					    #"Imported Excel Workbook" = Excel.Workbook(#"Inventory Analysis Report xlsx_https://firstenergylk2016-my sharepoint com/personal/pramodya_n_firstenergy_lk/Documents/"),
+					    #"QB_Inv report_GEN_Sheet" = #"Imported Excel Workbook"{[Item="QB_Inv report_GEN",Kind="Sheet"]}[Data],
+					    #"Promoted Headers" = Table.PromoteHeaders(#"QB_Inv report_GEN_Sheet", [PromoteAllScalars=true]),
+					    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Month", type date}, {"Company", type text}, {"Item Category", type text}, {"Item Sub category", type text}, {"Brand", type text}, {"Item Name", type text}, {"SKU", type text}, {"Qty__TOTAL", type number}, {"Inventory cost__TOTAL", type number}, {"Calc. Avg", Int64.Type}})
+					in
+					    #"Changed Type"
+
+		annotation PBI_NavigationStepName = Navigation
+
+		annotation PBI_ResultType = Table
+
+
+createOrReplace
+
+	table KES
+		lineageTag: 015c4bd6-5e24-446f-844c-51c43670b996
+
+		column Month
+			dataType: dateTime
+			formatString: Long Date
+			lineageTag: 8b36b943-8ab3-48e8-adcb-3f154dac2b64
+			summarizeBy: none
+			sourceColumn: Month
+
+			variation Variation
+				isDefault
+				relationship: 0beae491-5a39-42e7-bcaf-d52594736a82
+				defaultHierarchy: LocalDateTable_5adcddc4-d0d7-4d46-b304-a15c5dac0613.'Date Hierarchy'
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation UnderlyingDateTimeDataType = Date
+
+		column Company
+			dataType: string
+			lineageTag: a9fa72dd-ade6-4cde-92f5-1480bc1e119c
+			summarizeBy: none
+			sourceColumn: Company
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Item Category'
+			dataType: string
+			lineageTag: 6629a7f5-f1d2-4f79-b3d5-1bd0a1597736
+			summarizeBy: none
+			sourceColumn: Item Category
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Item Sub category'
+			dataType: string
+			lineageTag: 6fa1a38a-3eea-4b9c-9a96-dfbdec299eb9
+			summarizeBy: none
+			sourceColumn: Item Sub category
+
+			annotation SummarizationSetBy = Automatic
+
+		column Brand
+			dataType: string
+			lineageTag: 3419d91f-8461-43e0-bb0f-b36282dbe3ed
+			summarizeBy: none
+			sourceColumn: Brand
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Item Name'
+			dataType: string
+			lineageTag: 022e9b38-dc51-4ed9-9729-8c73e61c4e1b
+			summarizeBy: none
+			sourceColumn: Item Name
+
+			annotation SummarizationSetBy = Automatic
+
+		column SKU
+			dataType: string
+			lineageTag: f60f07e4-d996-431c-9784-fd48dc0941c6
+			summarizeBy: none
+			sourceColumn: SKU
+
+			annotation SummarizationSetBy = Automatic
+
+		column Qty__TOTAL
+			dataType: int64
+			formatString: 0
+			lineageTag: 2d93ccf5-7b2c-4bea-b3ca-36b62d30063e
+			summarizeBy: sum
+			sourceColumn: Qty__TOTAL
+
+			annotation SummarizationSetBy = Automatic
+
+		column 'Inventory cost__TOTAL'
+			dataType: double
+			lineageTag: 61354b42-844a-4d92-99d3-a1f06e6f2ab4
+			summarizeBy: sum
+			sourceColumn: Inventory cost__TOTAL
+
+			annotation SummarizationSetBy = Automatic
+
+			annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+		column 'Calc. Avg'
+			dataType: double
+			formatString: 0.00
+			lineageTag: 4e63dce8-bf17-41d4-87ac-c813d47f6d21
+			summarizeBy: sum
+			sourceColumn: Calc. Avg
+
+			annotation SummarizationSetBy = Automatic
+
+		partition KES = m
+			mode: import
+			source =
+					let
+					    Source = SharePoint.Files("https://firstenergylk2016-my.sharepoint.com/personal/pramodya_n_firstenergy_lk", [ApiVersion = 15]),
+					    #"Inventory Analysis Report xlsx_https://firstenergylk2016-my sharepoint com/personal/pramodya_n_firstenergy_lk/Documents/" = Source{[Name="Inventory Analysis Report.xlsx",#"Folder Path"="https://firstenergylk2016-my.sharepoint.com/personal/pramodya_n_firstenergy_lk/Documents/"]}[Content],
+					    #"Imported Excel Workbook" = Excel.Workbook(#"Inventory Analysis Report xlsx_https://firstenergylk2016-my sharepoint com/personal/pramodya_n_firstenergy_lk/Documents/"),
+					    #"QB_Inv report_KES_Sheet" = #"Imported Excel Workbook"{[Item="QB_Inv report_KES",Kind="Sheet"]}[Data],
+					    #"Promoted Headers" = Table.PromoteHeaders(#"QB_Inv report_KES_Sheet", [PromoteAllScalars=true]),
+					    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Month", type date}, {"Company", type text}, {"Item Category", type text}, {"Item Sub category", type text}, {"Brand", type text}, {"Item Name", type text}, {"SKU", type text}, {"Qty__TOTAL", Int64.Type}, {"Inventory cost__TOTAL", type number}, {"Calc. Avg", type number}})
+					in
+					    #"Changed Type"
+
+		annotation PBI_NavigationStepName = Navigation
+
+		annotation PBI_ResultType = Table
+
